@@ -1,107 +1,107 @@
-# Configuração do Deploy Automático
+# Automatic Deploy Setup
 
-Este projeto está configurado com um workflow do GitHub Actions que executa deploy automático sempre que houver merge na branch `main`.
+This project is configured with a GitHub Actions workflow that automatically deploys whenever there is a merge into the `main` branch.
 
-## Secrets Necessários
+## Required Secrets
 
-Para que o workflow funcione corretamente, você precisa configurar os seguintes secrets no repositório GitHub:
+For the workflow to run correctly, you need to configure the following secrets in the GitHub repository:
 
 ### 1. Docker Hub Secrets
 
-Acesse: `Settings` → `Secrets and variables` → `Actions` → `Repository secrets`
+Go to: `Settings` → `Secrets and variables` → `Actions` → `Repository secrets`
 
-Adicione os seguintes secrets:
+Add the following secrets:
 
-- `DOCKER_USERNAME`: Seu nome de usuário do Docker Hub
-- `DOCKER_PASSWORD`: Sua senha ou token de acesso do Docker Hub
+- `DOCKER_USERNAME`: Your Docker Hub username
+- `DOCKER_PASSWORD`: Your Docker Hub password or access token
 
-### 2. Como obter as credenciais do Docker Hub
+### 2. How to get Docker Hub credentials
 
-1. Acesse [Docker Hub](https://hub.docker.com)
-2. Faça login na sua conta
-3. Vá em `Account Settings` → `Security`
-4. Crie um novo `Access Token` se preferir usar token ao invés da senha
-5. Use o token como `DOCKER_PASSWORD`
+1. Go to [Docker Hub](https://hub.docker.com)
+2. Log in to your account
+3. Go to `Account Settings` → `Security`
+4. Create a new `Access Token` if you prefer to use a token instead of your password
+5. Use the token as `DOCKER_PASSWORD`
 
-## Variáveis de Ambiente
+## Environment Variables
 
-O workflow utiliza as seguintes variáveis de ambiente:
+The workflow uses the following environment variables:
 
-### Variáveis Globais do Workflow
-- `REGISTRY`: docker.io (registro do Docker Hub)
-- `IMAGE_NAME`: Nome da imagem baseado no repositório GitHub
-- `TMX_PATH`: tmx-mercury (caminho do projeto)
-- `TMX_NAME`: "TMX Mercury" (nome do projeto)
-- `PROJECT_NAME`: tmx-mercury (nome do projeto)
-- `PROJECT_VERSION`: Versão baseada na branch/ref
-- `PORT`: 3000 (porta da aplicação)
-- `NODE_ENV`: production (ambiente de produção)
+### Workflow Global Variables
+- `REGISTRY`: docker.io (Docker Hub registry)
+- `IMAGE_NAME`: Image name based on the GitHub repository
+- `TMX_PATH`: tmx-mercury (project path)
+- `TMX_NAME`: "TMX Mercury" (project name)
+- `PROJECT_NAME`: tmx-mercury (project name)
+- `PROJECT_VERSION`: Version based on the branch/ref
+- `PORT`: 3000 (application port)
+- `NODE_ENV`: production (production environment)
 
-### Variáveis de Build do Docker
-Todas as variáveis acima são passadas como build-args para o Docker, permitindo:
-- Configuração dinâmica do container
-- Versionamento automático
-- Flexibilidade de deployment
+### Docker Build Variables
+All the variables above are passed as build-args to Docker, enabling:
+- Dynamic container configuration
+- Automatic versioning
+- Deployment flexibility
 
-## O que o Workflow Faz
+## What the Workflow Does
 
-### Job de Teste (sempre executa)
-1. **Checkout** do código
-2. **Setup** do Node.js 20
-3. **Instalação** das dependências
-4. **Execução** dos comandos:
+### Test Job (always runs)
+1. **Checkout** the code
+2. **Set up** Node.js 20
+3. **Install** dependencies
+4. **Run** the following commands:
    - `npm run prefetch`
-   - `npm run prelint` 
+   - `npm run prelint`
    - `npm run prestart`
    - `npm run test`
    - `npm run lint`
 
-### Job de Build e Deploy (apenas na branch main)
-1. **Build** da aplicação (`npm run build`) com NODE_ENV=production
-2. **Build** da imagem Docker com todas as variáveis de ambiente
-3. **Push** da imagem para Docker Hub (docker.io)
-4. **Deploy** para GitHub Pages (`npm run deploy`)
+### Build and Deploy Job (main branch only)
+1. **Build** the application (`npm run build`) with NODE_ENV=production
+2. **Build** the Docker image with all environment variables
+3. **Push** the image to Docker Hub (docker.io)
+4. **Deploy** to GitHub Pages (`npm run deploy`)
 
-## Tags da Imagem Docker
+## Docker Image Tags
 
-As imagens são taggeadas automaticamente com:
-- `latest` (para a branch main)
-- `main` (para a branch main)
-- `main-<commit-sha>` (para commits específicos)
+Images are automatically tagged with:
+- `latest` (for the main branch)
+- `main` (for the main branch)
+- `main-<commit-sha>` (for specific commits)
 
-## Estrutura do Workflow
+## Workflow Structure
 
 ```
 .github/workflows/deploy.yml
 ```
 
-O workflow está configurado para:
-- Executar em pushes e pull requests para a branch `main`
-- Usar Node.js 20 (compatível com o Dockerfile)
-- Fazer cache das dependências npm
-- Build multi-plataforma (linux/amd64, linux/arm64)
-- Cache do Docker Buildx para builds mais rápidos
+The workflow is configured to:
+- Run on pushes and pull requests to the `main` branch
+- Use Node.js 20 (compatible with the Dockerfile)
+- Cache npm dependencies
+- Build for multiple platforms (linux/amd64, linux/arm64)
+- Use Docker Buildx caching for faster builds
 
-## Monitoramento
+## Monitoring
 
-Você pode acompanhar o status dos deploys em:
-- `Actions` tab do GitHub
-- Logs detalhados de cada step
-- Notificações por email (se configurado)
+You can track deployment status in:
+- The GitHub `Actions` tab
+- Detailed logs for each step
+- Email notifications (if configured)
 
 ## Troubleshooting
 
-### Erro de Login no Docker Hub
-- Verifique se os secrets `DOCKER_USERNAME` e `DOCKER_PASSWORD` estão configurados
-- Confirme se as credenciais estão corretas
-- Para organizações, use um token de acesso pessoal
+### Docker Hub Login Error
+- Check that the `DOCKER_USERNAME` and `DOCKER_PASSWORD` secrets are configured
+- Confirm that the credentials are correct
+- For organizations, use a personal access token
 
-### Erro de Build
-- Verifique se todos os arquivos necessários estão no repositório
-- Confirme se o Dockerfile está correto
-- Verifique os logs do GitHub Actions para detalhes específicos
+### Build Error
+- Check that all required files are in the repository
+- Confirm that the Dockerfile is correct
+- Check the GitHub Actions logs for specific details
 
-### Erro de Deploy no GitHub Pages
-- Verifique se o repositório tem GitHub Pages habilitado
-- Confirme se o token `GITHUB_TOKEN` tem permissões adequadas
-- Verifique se o comando `npm run deploy` está funcionando localmente
+### GitHub Pages Deploy Error
+- Check that GitHub Pages is enabled for the repository
+- Confirm that the `GITHUB_TOKEN` has adequate permissions
+- Check that the `npm run deploy` command works locally
