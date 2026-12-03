@@ -38,29 +38,32 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
+        cache: 'yarn'
         
+    - name: Enable corepack
+      run: corepack enable
+
     - name: Install dependencies
-      run: npm ci --include=dev
+      run: yarn install --frozen-lockfile
       env:
         NODE_ENV: development
       
     - name: Run prefetch command
-      run: npm run prefetch
+      run: yarn prefetch
       
     - name: Run prelint command
-      run: npm run prelint
+      run: yarn prelint
       
     - name: Run init command
-      run: npm run prestart
+      run: yarn prestart
       
     - name: Run tests
-      run: npm run test
+      run: yarn test
       env:
         NODE_ENV: development
       
     - name: Run linting
-      run: npm run lint
+      run: yarn lint
       env:
         NODE_ENV: development
 
@@ -85,21 +88,24 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
+        cache: 'yarn'
+
+    - name: Enable corepack
+      run: corepack enable
 
     - name: Install dependencies
-      run: npm ci --include=dev
+      run: yarn install --frozen-lockfile
       env:
         NODE_ENV: development
 
     - name: Run prefetch command
-      run: npm run prefetch
+      run: yarn prefetch
 
     - name: Run prelint command
-      run: npm run prelint
+      run: yarn prelint
 
     - name: Run init command
-      run: npm run prestart
+      run: yarn prestart
 
     - name: Configure git identity
       run: |
@@ -110,7 +116,7 @@ jobs:
       run: git checkout -b release/next
 
     - name: Run release command (version bump + changelog)
-      run: npm run release
+      run: yarn release
       env:
         NODE_ENV: development
 
@@ -130,7 +136,7 @@ jobs:
         else
           gh pr create \
             --title "chore(release): v${{ steps.version.outputs.version }}" \
-            --body "PR automática gerada por 'npm run release'. Ao ser mergeada, cria a tag v${{ steps.version.outputs.version }} e inicia o deploy." \
+            --body "PR automática gerada por 'yarn release'. Ao ser mergeada, cria a tag v${{ steps.version.outputs.version }} e inicia o deploy." \
             --base main \
             --head release/next
         fi
@@ -202,28 +208,31 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
+        cache: 'yarn'
         
+    - name: Enable corepack
+      run: corepack enable
+
     - name: Install dependencies
-      run: npm ci --include=dev
+      run: yarn install --frozen-lockfile
       env:
         NODE_ENV: development
       
     - name: Run prefetch command
-      run: npm run prefetch
+      run: yarn prefetch
       
     - name: Run prelint command
-      run: npm run prelint
+      run: yarn prelint
       
     - name: Run init command
-      run: npm run prestart
+      run: yarn prestart
 
     - name: Read current version
       id: version
       run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
 
     - name: Build application
-      run: npm run build
+      run: yarn build
       env:
         NODE_ENV: production
         PORT: 3000

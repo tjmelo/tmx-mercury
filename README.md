@@ -99,8 +99,9 @@ A glimpse of the latest interface:
 ```sh
 git clone https://github.com/tjmelo/tmx-mercury.git
 cd tmx-mercury
-npm install
-npm start
+corepack enable
+yarn install
+yarn start
 ```
 
 Then open: http://localhost:3000/tmx-mercury
@@ -124,7 +125,7 @@ docker pull ghcr.io/tjmelo/tmx-mercury:latest
 Run the test suite with:
 
 ```sh
-npm test
+yarn test
 ```
 
 ## Contributing
