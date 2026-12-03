@@ -2,16 +2,11 @@ import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { TCard } from '../../types';
 import { Loading, Warning } from '../Feedback/Feedback';
 import { useData } from '../../hooks';
+import { normalize } from '../../utils';
 
 const Cards = lazy(() => import('../Cards'));
 const Search = lazy(() => import('../Search'));
 const RenderResult = lazy(() => import('../Render'));
-
-const normalize = (value: string) =>
-    value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase('pt-BR');
 
 export const ListState = () => {
     const { data, loading, error } = useData<TCard>('estados');
@@ -30,6 +25,22 @@ export const ListState = () => {
         return sortedData.filter((item) => normalize(item.nome).includes(term));
     }, [sortedData, query]);
 
+    const renderContent = () => {
+        if (error) return <Warning />;
+        if (loading) return <Loading />;
+        if (filteredData.length === 0) return <Warning />;
+
+        return filteredData.map((item) => (
+            <Cards
+                key={item.id}
+                nome={item.nome}
+                sigla={item.sigla}
+                regiao={item.regiao.nome}
+                link={() => item}
+            />
+        ));
+    };
+
     return (
         <Suspense fallback={<Loading />}>
             <div className="mercury-page">
@@ -40,25 +51,7 @@ export const ListState = () => {
                     <Search value={query} onValueChange={setQuery} />
                 </header>
                 <hr className="mercury-divider" />
-                <RenderResult>
-                    {error ? (
-                        <Warning />
-                    ) : loading ? (
-                        <Loading />
-                    ) : filteredData.length === 0 ? (
-                        <Warning />
-                    ) : (
-                        filteredData.map((item) => (
-                            <Cards
-                                key={item.id}
-                                nome={item.nome}
-                                sigla={item.sigla}
-                                regiao={item.regiao.nome}
-                                link={() => item}
-                            />
-                        ))
-                    )}
-                </RenderResult>
+                <RenderResult>{renderContent()}</RenderResult>
             </div>
         </Suspense>
     );

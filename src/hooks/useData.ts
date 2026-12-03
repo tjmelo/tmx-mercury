@@ -19,18 +19,25 @@ export const useData = <T>(param: string): UseDataResult<T> => {
         setError(null);
         setData([]);
 
-        instanceAPI
-            .get<T[]>(param, { signal: controller.signal })
-            .then((response) => {
+        const fetchData = async () => {
+            try {
+                const response = await instanceAPI.get<T[]>(param, {
+                    signal: controller.signal,
+                });
+
+                if (controller.signal.aborted) return;
+
                 setData(response.data);
                 setLoading(false);
-            })
-            .catch((cause: unknown) => {
+            } catch (cause) {
                 if (controller.signal.aborted) return;
 
                 setError(cause instanceof Error ? cause : new Error('Request failed'));
                 setLoading(false);
-            });
+            }
+        };
+
+        fetchData();
 
         return () => controller.abort();
     }, [param]);

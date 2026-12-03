@@ -7,14 +7,9 @@ import { BackIcon } from '../Icons/BackIcon';
 import Search from '../Search';
 import { useData } from '../../hooks';
 import { InfoData } from '../../types/interfaces';
+import { normalize } from '../../utils';
 
 const City = lazy(() => import('../City'));
-
-const normalize = (value: string) =>
-    value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLocaleLowerCase('pt-BR');
 
 const PAGE_SIZE = 20;
 
@@ -42,6 +37,26 @@ const State = () => {
             <City key={info.id} nome={info.nome} mesorregiao={info.microrregiao.nome} />
         ));
 
+    const renderContent = () => {
+        if (error) return <Warning />;
+        if (loading) return <Loading />;
+        if (filteredData.length === 0) return <Warning />;
+
+        return (
+            <InfiniteScroll
+                dataLength={visibleCount}
+                next={() =>
+                    setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredData.length))
+                }
+                hasMore={visibleCount < filteredData.length}
+                loader={<Loading />}
+                scrollThreshold={0.95}
+            >
+                <div className="mercury-city-list">{renderData}</div>
+            </InfiniteScroll>
+        );
+    };
+
     return (
         <div className="mercury-page mercury-page--detail">
             <Link to="/" className="mercury-back-link">
@@ -60,25 +75,7 @@ const State = () => {
 
             <hr className="mercury-divider" />
 
-            {error ? (
-                <Warning />
-            ) : loading ? (
-                <Loading />
-            ) : filteredData.length === 0 ? (
-                <Warning />
-            ) : (
-                <InfiniteScroll
-                    dataLength={visibleCount}
-                    next={() =>
-                        setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredData.length))
-                    }
-                    hasMore={visibleCount < filteredData.length}
-                    loader={<Loading />}
-                    scrollThreshold={0.95}
-                >
-                    <div className="mercury-city-list">{renderData}</div>
-                </InfiniteScroll>
-            )}
+            {renderContent()}
         </div>
     );
 };
