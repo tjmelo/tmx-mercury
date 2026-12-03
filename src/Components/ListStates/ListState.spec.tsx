@@ -2,40 +2,66 @@ import React from 'react';
 
 import '@testing-library/jest-dom';
 
-import { render, waitFor, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
 
 import { ListState } from './ListState';
 import { useData } from '../../hooks';
+import { TCard } from '../../types';
 
 jest.mock('../../hooks/useData');
 
-const useDataTest = [
+const useDataTest: TCard[] = [
     {
+        id: 1,
         nome: 'teste',
         sigla: 'ts',
-        regiao: 'teste regiao',
-        link: jest.fn(),
+        regiao: { nome: 'teste regiao' },
     },
     {
+        id: 2,
         nome: 'teste2',
         sigla: 'ts',
-        regiao: 'teste regiao',
-        link: jest.fn(),
+        regiao: { nome: 'teste regiao' },
     },
 ];
 
 jest.mock('../Search', () => ({
-    Search: ({ search }: { search: (value: string) => void }) => (
-      <input type="text" value="test" onChange={e => search(e.target.value)} />
+    __esModule: true,
+    default: ({
+        value,
+        onValueChange,
+    }: {
+        value: string;
+        onValueChange: (value: string) => void;
+    }) => (
+        <input
+            aria-label="search"
+            type="text"
+            value={value}
+            onChange={(event) => onValueChange(event.target.value)}
+        />
     ),
-  }));
-
+}));
 
 test('Should render component <StateList />', async () => {
-    //do
-    (useData as jest.Mock).mockReturnValue(useDataTest);
-    await waitFor(() => render(<ListState />));
+    // do
+    (useData as jest.Mock).mockReturnValue({
+        data: useDataTest,
+        loading: false,
+        error: null,
+    });
+    render(
+        <BrowserRouter>
+            <ListState />
+        </BrowserRouter>
+    );
 
     // then
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(await screen.findAllByTestId('cards')).toHaveLength(useDataTest.length);
+
+    // filtering with a plain substring must not throw (the old RegExp did)
+    fireEvent.change(screen.getByLabelText('search'), { target: { value: 'teste2' } });
+
+    await waitFor(() => expect(screen.getAllByTestId('cards')).toHaveLength(1));
 });

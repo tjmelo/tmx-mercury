@@ -6,5 +6,11 @@ const setStyleElement = (element: HTMLStyleElement | null = null) => {
 
 const rootStyle = () => savedStyleElement;
 
-export { rootStyle, setStyleElement };
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR');
+
+export { normalize, rootStyle, setStyleElement };
 export default setStyleElement;
