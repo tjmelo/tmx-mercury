@@ -5,16 +5,25 @@ const toNotifyConstants = Object.freeze({
     NOTIFY_STORE: 'Notification',
 });
 
-export const Notify = () => {
-    const isNotify = Notification.permission;
-    const hasNotificationStorage = localStorage.getItem(toNotifyConstants.NOTIFY_STORE);
+let requested = false;
 
-    if (!hasNotificationStorage) {
-        Notification.requestPermission(() => {
-            isNotify === toNotifyConstants.NOTIFY_GRANTED &&
-                localStorage.setItem(toNotifyConstants.NOTIFY_STORE, toNotifyConstants.NOTIFY_GRANTED);
-            isNotify === toNotifyConstants.NOTIFY_DENIED &&
-                localStorage.setItem(toNotifyConstants.NOTIFY_STORE, toNotifyConstants.NOTIFY_DENIED);
+export const Notify = () => {
+    if (requested || !('Notification' in window)) return;
+
+    requested = true;
+
+    if (localStorage.getItem(toNotifyConstants.NOTIFY_STORE)) return;
+
+    Notification.requestPermission()
+        .then((permission) => {
+            if (
+                permission === toNotifyConstants.NOTIFY_GRANTED ||
+                permission === toNotifyConstants.NOTIFY_DENIED
+            ) {
+                localStorage.setItem(toNotifyConstants.NOTIFY_STORE, permission);
+            }
+        })
+        .catch(() => {
+            // Permission requests can fail in restricted browsers; ignore it.
         });
-    }
 };

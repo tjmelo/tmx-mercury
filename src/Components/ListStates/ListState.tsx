@@ -1,4 +1,4 @@
-import React, { KeyboardEvent, Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { TCard } from '../../types';
 import { Loading, Warning } from '../Feedback/Feedback';
 import { useData } from '../../hooks';
@@ -7,33 +7,28 @@ const Cards = lazy(() => import('../Cards'));
 const Search = lazy(() => import('../Search'));
 const RenderResult = lazy(() => import('../Render'));
 
+const normalize = (value: string) =>
+    value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('pt-BR');
+
 export const ListState = () => {
-    const data = useData('estados');
-    const [info, setInfo] = useState<JSX.Element[]>([]);
-    const [searchPerformed, setSearchPerformed] = useState(false);
+    const { data, loading, error } = useData<TCard>('estados');
+    const [query, setQuery] = useState('');
 
-    const srt = (a: { nome: number }, b: { nome: number }) => (a.nome > b.nome ? 1 : 0);
-    const getSortData = (a: { nome: number }, b: { nome: number }) => (a.nome < b.nome ? -1 : srt(a, b));
-
-    const getCards = (e: TCard) => (
-        <Cards key={e.id} nome={e.nome} sigla={e.sigla} regiao={e.regiao.nome} link={() => e} />
+    const sortedData = useMemo(
+        () => [...data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+        [data]
     );
 
-    data.sort(getSortData);
-    const renderData = data.map((info: TCard) => getCards(info));
+    const filteredData = useMemo(() => {
+        const term = normalize(query.trim());
 
-    useEffect(() => setInfo(renderData), [data]);
+        if (!term) return sortedData;
 
-    const searchAction = (e: KeyboardEvent<HTMLInputElement>) => {
-        setSearchPerformed(true);
-        const searchCards = data.filter((el: { nome: string }) => {
-            const search = new RegExp((e.target as HTMLInputElement).value, 'gi');
-            const input = el.nome;
-            return search.test(input);
-        });
-
-        return setInfo(searchCards.map((info: TCard) => getCards(info)));
-    };
+        return sortedData.filter((item) => normalize(item.nome).includes(term));
+    }, [sortedData, query]);
 
     return (
         <Suspense fallback={<Loading />}>
@@ -42,10 +37,28 @@ export const ListState = () => {
                     <h1 className="mercury-title" data-testid="title-list-state">
                         Estados do Brasil
                     </h1>
-                    <Search search={searchAction} />
+                    <Search value={query} onValueChange={setQuery} />
                 </header>
                 <hr className="mercury-divider" />
-                <RenderResult>{!info?.length && data?.length > 0 && searchPerformed ? <Warning /> : !info?.length ? <Loading /> : info}</RenderResult>
+                <RenderResult>
+                    {error ? (
+                        <Warning />
+                    ) : loading ? (
+                        <Loading />
+                    ) : filteredData.length === 0 ? (
+                        <Warning />
+                    ) : (
+                        filteredData.map((item) => (
+                            <Cards
+                                key={item.id}
+                                nome={item.nome}
+                                sigla={item.sigla}
+                                regiao={item.regiao.nome}
+                                link={() => item}
+                            />
+                        ))
+                    )}
+                </RenderResult>
             </div>
         </Suspense>
     );

@@ -1,19 +1,22 @@
 import { Notify } from './NotifySystem';
 
 describe('Should render NotifySystem', () => {
-    global.localStorage = {
-        getItem: jest.fn(),
-        setItem: jest.fn(),
-        clear: jest.fn(),
-        length: 0,
-        key: jest.fn(),
-        removeItem: jest.fn(),
-    };
+    const getItem = jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => undefined);
 
-    global.Notification = jest.fn() as any;
-    Notification.requestPermission = jest.fn();
+    global.Notification = jest.fn() as unknown as typeof Notification;
+    Notification.requestPermission = jest.fn().mockResolvedValue('granted');
 
-    it('Should render Notify', () => {
+    afterEach(() => {
+        getItem.mockClear();
+        setItem.mockClear();
+    });
+
+    it('Should render Notify', async () => {
         Notify();
+
+        await Promise.resolve();
+
+        expect(setItem).toHaveBeenCalledWith('Notification', 'granted');
     });
 });

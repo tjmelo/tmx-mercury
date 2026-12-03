@@ -1,17 +1,21 @@
-import React, { lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Notify } from '../../service/NotifySystem';
+import { Loading } from '../Feedback';
+
 const Router = lazy(() => import('../Router'));
 
-class Entry extends React.Component {
-    render() {
+const Entry = () => {
+    useEffect(() => {
         Notify();
+    }, []);
 
-        return (
-            <section>
+    return (
+        <section>
+            <Suspense fallback={<Loading />}>
                 <Router />
-            </section>
-        );
-    }
-}
+            </Suspense>
+        </section>
+    );
+};
 
 export default Entry;

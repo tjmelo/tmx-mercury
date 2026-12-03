@@ -4,9 +4,13 @@ import "@testing-library/jest-dom";
 import { State } from './State';
 import { BrowserRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
+import { useData } from '../../hooks';
+
+jest.mock('../../hooks/useData');
 
 test('Should render component <State/>', async () => {
     // do
+    (useData as jest.Mock).mockReturnValue({ data: [], loading: false, error: null });
     render(
         <BrowserRouter>
             <State />
