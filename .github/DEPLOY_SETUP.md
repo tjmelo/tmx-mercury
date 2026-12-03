@@ -52,14 +52,14 @@ All the variables above are passed as build-args to Docker, enabling:
 2. **Set up** Node.js 20
 3. **Install** dependencies
 4. **Run** the following commands:
-   - `npm run prefetch`
-   - `npm run prelint`
-   - `npm run prestart`
-   - `npm run test`
-   - `npm run lint`
+   - `yarn prefetch`
+   - `yarn prelint`
+   - `yarn prestart`
+   - `yarn test`
+   - `yarn lint`
 
 ### Prepare Release Job (`main` pushes, not release commits)
-1. Run `npm run release` (`standard-version`: version bump + changelog)
+1. Run `yarn release` (`standard-version`: version bump + changelog)
 2. Push the `release/next` branch and open or update its pull request
 3. Enable auto-merge on that pull request
 
@@ -72,7 +72,7 @@ The explicit dispatch is required because a tag pushed with the default `GITHUB_
 trigger a new workflow run. A human pushing a `v*` tag uses the normal `push` trigger.
 
 ### Build and Deploy Job (`v*` tags only)
-1. **Build** the application (`npm run build`) with NODE_ENV=production
+1. **Build** the application (`yarn build`) with NODE_ENV=production
 2. **Build** the Docker image with all environment variables
 3. **Push** the image to Docker Hub (docker.io) as `vX.Y.Z` and `latest`
 4. **Deploy** the build artifact to GitHub Pages
@@ -103,7 +103,7 @@ The workflow is configured to:
 - Prepare releases on `main` pushes
 - Deploy only on `v*` tag pushes (or an explicit dispatch for a tag)
 - Use Node.js 20 (compatible with the Dockerfile)
-- Cache npm dependencies
+- Cache yarn dependencies
 - Build for multiple platforms (linux/amd64, linux/arm64)
 - Use Docker Buildx caching for faster builds
 

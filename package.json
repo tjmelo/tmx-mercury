@@ -1,6 +1,7 @@
 {
   "name": "tmx-mercury",
   "version": "1.7.0",
+  "packageManager": "yarn@1.22.22",
   "dependencies": {
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^14.2.1",
@@ -34,10 +35,10 @@
     "start": "webpack server --open --config ./config/webpack.dev.ts",
     "build": "webpack --config ./config/webpack.prod.ts",
     "test": "jest --coverage",
-    "predeploy": "npm run build",
+    "predeploy": "yarn build",
     "deploy": "gh-pages -d build",
     "serve": "serve -d build",
-    "lint": "eslint --ext .tsx src/ && npx prettier --write . && npx prettier --check .",
+    "lint": "eslint --ext .tsx src/ && prettier --write . && prettier --check .",
     "docker:dev": "docker build -t tmx-mercury . && docker run -dp 3000:3000 --name tmx-mercury-c tmx-mercury",
     "release": "standard-version",
     "prepare": "husky"
@@ -88,7 +89,8 @@
     "standard-version": "^9.5.0",
     "style-loader": "^4.0.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "webpack-dev-server": "^5.2.7"
   },
   "overrides": {
     "react-scripts": {

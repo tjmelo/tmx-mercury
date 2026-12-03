@@ -22,9 +22,11 @@ LABEL description="It show a listed county for states in Brazil"
 
 WORKDIR /${TMX_PATH}
 
-COPY package*.json ./
+COPY package.json yarn.lock ./
 
-RUN npm install --ignore-scripts
+# `yarn start` runs webpack's dev server (ts-node + loaders), so devDependencies
+# are required even though the container runs with NODE_ENV=production.
+RUN corepack enable && yarn install --frozen-lockfile --ignore-scripts --production=false
 
 COPY . .
 
