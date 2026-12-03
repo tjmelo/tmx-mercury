@@ -3,14 +3,17 @@ name: Deploy TMX Mercury
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
   pages: write
   id-token: write
+  actions: write
 
 env:
   REGISTRY: docker.io
@@ -127,7 +130,7 @@ jobs:
         else
           gh pr create \
             --title "chore(release): v${{ steps.version.outputs.version }}" \
-            --body "PR automática gerada por 'npm run release'. Ao ser mergeada, publica a versão v${{ steps.version.outputs.version }}." \
+            --body "PR automática gerada por 'npm run release'. Ao ser mergeada, cria a tag v${{ steps.version.outputs.version }} e inicia o deploy." \
             --base main \
             --head release/next
         fi
@@ -138,10 +141,56 @@ jobs:
       run: gh pr merge release/next --auto --squash
       continue-on-error: true
 
+  tag-release:
+    needs: test
+    runs-on: ubuntu-latest
+    if: >
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'push' &&
+      contains(github.event.head_commit.message, 'chore(release)')
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Read release version
+      id: version
+      run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Configure git identity
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+    - name: Create and push release tag
+      run: |
+        TAG="v${{ steps.version.outputs.version }}"
+        if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+          echo "Tag $TAG já existe."
+        else
+          git tag "$TAG"
+          git push origin "$TAG"
+        fi
+
+    # Tag pushes made with GITHUB_TOKEN do not trigger new workflow runs.
+    # Dispatch the tag build explicitly; a human pushing a v* tag still deploys
+    # through the push trigger above.
+    - name: Trigger deploy for the release tag
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: gh workflow run deploy.yml --ref "v${{ steps.version.outputs.version }}"
+
   build-and-deploy:
     needs: test
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/v')
 
     steps:
     - name: Checkout code
@@ -191,7 +240,6 @@ jobs:
       uses: docker/setup-buildx-action@v3
       
     - name: Validate Docker Hub secrets
-      if: github.event_name != 'pull_request'
       run: |
         if [ -z "${{ secrets.DOCKER_USERNAME }}" ] || [ -z "${{ secrets.DOCKER_PASSWORD }}" ]; then
           echo 'ERROR: Docker Hub secrets DOCKER_USERNAME and DOCKER_PASSWORD must be configured in repository settings.'
@@ -199,7 +247,6 @@ jobs:
         fi
 
     - name: Log in to Docker Hub
-      if: github.event_name != 'pull_request'
       uses: docker/login-action@v3
       with:
         registry: ${{ env.REGISTRY }}
@@ -212,18 +259,15 @@ jobs:
       with:
         images: ${{ env.REGISTRY }}/${{ env.IMAGE_PATH }}
         tags: |
-          type=ref,event=branch
-          type=ref,event=pr
-          type=sha,prefix={{branch}}-
-          type=raw,value=latest,enable={{is_default_branch}}
-          type=raw,value=v${{ steps.version.outputs.version }},enable=${{ github.event_name != 'pull_request' }}
+          type=raw,value=v${{ steps.version.outputs.version }}
+          type=raw,value=latest
           
     - name: Build and push Docker image
       uses: docker/build-push-action@v5
       with:
         context: .
         platforms: linux/amd64,linux/arm64
-        push: ${{ github.event_name != 'pull_request' }}
+        push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
         cache-from: type=gha
@@ -236,21 +280,13 @@ jobs:
           NODE_ENV=${{ env.NODE_ENV }}
           PORT=${{ env.PORT }}
 
-    - name: Tag release commit
-      if: contains(github.event.head_commit.message, 'chore(release)')
-      run: |
-        git config --global user.name "github-actions[bot]"
-        git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git tag "v${{ steps.version.outputs.version }}"
-        git push origin "v${{ steps.version.outputs.version }}"
-
   deploy-pages:
     needs: build-and-deploy
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/v')
 
     steps:
     - name: Deploy to GitHub Pages

@@ -14,6 +14,7 @@ Live demo: [https://tjmelo.github.io/tmx-mercury/](https://tjmelo.github.io/tmx-
 - [Overview](#overview)
 - [Highlights](#highlights)
 - [Tech stack](#tech-stack)
+- [Module Federation contract](#module-federation-contract)
 - [AI-assisted development process](#ai-assisted-development-process)
 - [Interface preview](#interface-preview)
 - [Getting started](#getting-started)
@@ -51,6 +52,27 @@ The app is built with a modern React-based stack:
 - Jest and Testing Library for automated testing
 - Webpack for build and bundling
 - Docker support for containerized development
+
+## Module Federation contract
+
+This app is also a **Module Federation remote**, loaded at runtime by an external host. That host
+depends on the contract below; changing it is a breaking change and needs its own major version.
+
+| Contract | Value |
+|---|---|
+| Remote entry | `remoteEntry.js` next to the deployed app. GitHub Pages: `https://tjmelo.github.io/tmx-mercury/remoteEntry.js`. Docker/local: `http://localhost:3000/remoteEntry.js` |
+| Container name | `TmxMercury` |
+| Exposed module | `./TmxMercury` → `src/App.tsx` |
+| Shared dependencies | `react` and `react-dom`, both `singleton: true` |
+| Shared version requirement | `requiredVersion` is read from `package.json` (`dependencies.react` / `dependencies["react-dom"]`), currently `^18.2.0` |
+| Host requirement | The host must provide **React 18 until v2**. |
+
+The configuration lives in [`config/webpack.common.ts`](config/webpack.common.ts). Because React is
+a singleton, host and remote must run the same React major version; a React 19 remote under a
+React 18 host (or the reverse) duplicates or mismatches React at runtime.
+
+Releases are tag-gated: merging to `main` does **not** publish a new `remoteEntry.js`; pushing a
+`v*` tag does. See [`.github/DEPLOY_SETUP.md`](.github/DEPLOY_SETUP.md).
 
 ## AI-assisted development process
 
