@@ -38,6 +38,7 @@ The workflow uses the following environment variables:
 - `PROJECT_VERSION`: Version based on the release tag
 - `PORT`: 3000 (application port)
 - `NODE_ENV`: production (production environment)
+- `PUBLIC_URL`: `/tmx-mercury/` for the Pages build, so assets and the router basename resolve from the project path
 
 ### Docker Build Variables
 All the variables above are passed as build-args to Docker, enabling:

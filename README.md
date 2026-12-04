@@ -63,6 +63,7 @@ depends on the contract below; changing it is a breaking change and needs its ow
 | Remote entry | `remoteEntry.js` next to the deployed app. GitHub Pages: `https://tjmelo.github.io/tmx-mercury/remoteEntry.js`. Docker/local: `http://localhost:3000/remoteEntry.js` |
 | Container name | `TmxMercury` |
 | Exposed module | `./TmxMercury` → `src/App.tsx` |
+| Mount path | Standalone builds derive the router `basename` from the build-time `PUBLIC_URL` (GitHub Pages: `/tmx-mercury/`, local: `/`). A host should pass its own mount path through the optional `basename` prop on `./TmxMercury`. |
 | Shared dependencies | `react` and `react-dom`, both `singleton: true` |
 | Shared version requirement | `requiredVersion` is read from `package.json` (`dependencies.react` / `dependencies["react-dom"]`), currently `^18.2.0` |
 | Host requirement | The host must provide **React 18 until v2**. |
@@ -104,7 +105,7 @@ yarn install
 yarn start
 ```
 
-Then open: http://localhost:3000/tmx-mercury
+Then open: http://localhost:3000
 
 ### Docker development
 

@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react'
+import React, { Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { Loading } from './Components/Feedback'
 import Entry from './Components/Entry'
@@ -6,37 +6,54 @@ import { createPortal } from 'react-dom'
 import { APP } from './contants'
 import styles from './App.scss'
 
-const App = () => {
+export type AppProps = {
+    basename?: string;
+}
 
-    const sectionRef = useRef<HTMLElement>(null);
-    const [shadowRootRef, setShadowRootRef] = useState<ShadowRoot | null>(null)
+const normalizeBasename = (value: string) => value.replace(/\/+$/, '') || '/';
 
-    useEffect(() => {
-        if (sectionRef.current) {
-            const shadowRoot = sectionRef.current.attachShadow({ mode: 'open' });
-            const event = new CustomEvent("shadowroot-created");
-            sectionRef.current.dispatchEvent(event);
-            setShadowRootRef(shadowRoot)
+// Build-time deploy path. It stays stable across routes, unlike location.pathname.
+const DEPLOY_BASENAME = normalizeBasename(process.env.PUBLIC_URL || '/');
 
-            shadowRoot.innerHTML = APP.LINK_STYLE ?? ''
+const App = ({ basename = DEPLOY_BASENAME }: AppProps) => {
+
+    const hostRef = useRef<HTMLElement>(null);
+    const [shadowRoot, setShadowRoot] = useState<ShadowRoot | null>(null)
+
+    useLayoutEffect(() => {
+        const host = hostRef.current;
+        if (!host) return;
+
+        const isNewRoot = !host.shadowRoot;
+        const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+
+        if (!root.hasChildNodes()) {
+            root.innerHTML = APP.LINK_STYLE ?? '';
 
             const styleElement = document.createElement('style');
             styleElement.textContent = styles;
-            shadowRoot.appendChild(styleElement);
+            root.appendChild(styleElement);
+        }
+
+        setShadowRoot(root);
+
+        if (isNewRoot) {
+            const event = new CustomEvent("shadowroot-created");
+            host.dispatchEvent(event);
         }
     }, []);
 
     return (
-        <BrowserRouter basename={location.pathname}>
-            <Suspense fallback={<Loading />}>
-            <section id="tmx-mercury" ref={sectionRef}>
-                {shadowRootRef &&
+        <BrowserRouter basename={basename}>
+            <section id="tmx-mercury" ref={hostRef}>
+                {shadowRoot &&
                     createPortal(
-                    <Entry />,
-                    shadowRootRef
-                )}
+                        <Suspense fallback={<Loading />}>
+                            <Entry />
+                        </Suspense>,
+                        shadowRoot
+                    )}
             </section>
-            </Suspense>
         </BrowserRouter>
     )
 }

@@ -1,8 +1,18 @@
 const htmlWebpackPlugin = require("html-webpack-plugin");
+const webpack = require("webpack");
 const { ModuleFederationPlugin } = require("webpack").container;
 const dependencies = require('../package.json')
 
+// Deploy path used for standalone assets and the default router basename.
+// GitHub Pages builds set PUBLIC_URL=/tmx-mercury/; local builds use "/".
+const publicUrl = `${(process.env.PUBLIC_URL || "").replace(/\/+$/, "")}/`;
+
 const tmxMercury = {
+  // Keep webpack's default `output.publicPath: "auto"`. It resolves chunks from
+  // the URL of the script that loaded them, so the same build works both
+  // standalone (absolute script URLs from index.html) and as a Module
+  // Federation remote served from the host's own origin. A fixed publicPath
+  // would point the host at its own origin and break remote chunk loading.
   module: {
     rules: [
       {
@@ -46,11 +56,21 @@ const tmxMercury = {
     extensions: ["", ".js", ".jsx", ".tsx", ".ts"],
   },
   plugins: [
+    new webpack.DefinePlugin({
+      "process.env.PUBLIC_URL": JSON.stringify(publicUrl),
+    }),
     new htmlWebpackPlugin({
         template: "./public/index.html",
         filename: "index.html",
         favicon: "./public/favicon.png",
-        publicPath: './'
+        publicPath: publicUrl
+    }),
+    // GitHub Pages (and `serve`) use this file as the SPA fallback for deep links.
+    new htmlWebpackPlugin({
+        template: "./public/index.html",
+        filename: "404.html",
+        favicon: "./public/favicon.png",
+        publicPath: publicUrl
     }),
     new ModuleFederationPlugin({
       name: 'TmxMercury',
