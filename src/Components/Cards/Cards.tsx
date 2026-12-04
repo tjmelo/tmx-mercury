@@ -18,7 +18,7 @@ const ChevronIcon = () => (
     </svg>
 );
 
-const Cards: React.FC<ICards> = ({ nome, sigla, regiao, link }): JSX.Element => {
+const Cards: React.FC<ICards> = ({ nome, sigla, regiao, link }): React.JSX.Element => {
     useEffect(() => ScrollReveal().reveal('.mercury-card'), []);
 
     return (

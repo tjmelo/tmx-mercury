@@ -11,7 +11,7 @@ export const Search: React.FC<SearchProps> = ({
     value,
     onValueChange,
     placeholder = 'Buscar estado...',
-}): JSX.Element => {
+}): React.JSX.Element => {
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         onValueChange(event.target.value);
     };

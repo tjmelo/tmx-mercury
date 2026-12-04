@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Loading = (): JSX.Element => {
+const Loading = (): React.JSX.Element => {
     return (
         <div className="mercury-feedback mercury-feedback--loading" role="alert">
             Baixando os dados...
@@ -8,7 +8,7 @@ const Loading = (): JSX.Element => {
     );
 };
 
-const Warning = (): JSX.Element => {
+const Warning = (): React.JSX.Element => {
     return (
         <div className="mercury-feedback mercury-feedback--warning" role="alert">
                             Nenhum dado coincide com a sua busca...
