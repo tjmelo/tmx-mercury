@@ -236,6 +236,7 @@ jobs:
       env:
         NODE_ENV: production
         PORT: 3000
+        PUBLIC_URL: /tmx-mercury/
       
     - name: Upload Pages build artifact
       uses: actions/upload-pages-artifact@v3

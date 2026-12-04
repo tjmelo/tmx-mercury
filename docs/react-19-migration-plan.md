@@ -87,7 +87,7 @@ Still React 18. Verified against the host.
 3. `basename`: optional prop, default derived from the deploy path (not `location.pathname`).
 4. Confirm the exposed `./TmxMercury` still mounts in the host.
 
-**Done when:** deep link `/tmx-mercury/estado/sp` survives a refresh in the standalone build; the host mounts the remote.
+**Done when:** `tsc`, all tests and build pass; deep link `/tmx-mercury/estado/sp` survives a refresh in the standalone build; the host mounts the remote.
 
 ### PR 6 — React prep
 
@@ -99,7 +99,7 @@ Still React 18.
 4. Remove `@types/react-router-dom`, `react-lazy-load-component`.
 5. ESLint `"react": { "version": "detect" }`.
 
-**Done when:** `tsc`, 9/9 tests, build; Babel output uses `react/jsx-runtime`; host still loads.
+**Done when:** `tsc`, all tests, build; Babel output uses `react/jsx-runtime`; host still loads.
 
 ## 5. Parked: React 19 runtime
 
