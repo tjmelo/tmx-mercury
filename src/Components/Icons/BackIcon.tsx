@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const BackIcon = (): JSX.Element => (
+export const BackIcon = (): React.JSX.Element => (
     <svg width="14" height="14" viewBox="0 0 15 15" fill="none" aria-hidden="true">
         <path
             d="M5.4 14.5H9.6C13.1 14.5 14.5 13.1 14.5 9.6V5.4C14.5 1.9 13.1 0.5 9.6 0.5H5.4C1.9 0.5 0.5 1.9 0.5 5.4V9.6C0.5 13.1 1.9 14.5 5.4 14.5Z"

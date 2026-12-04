@@ -20,7 +20,7 @@
     },
     "settings": {
         "react": {
-            "version": "detected"
+            "version": "detect"
         }
     },
     "globals": {
