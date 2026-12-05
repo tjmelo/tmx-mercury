@@ -12,32 +12,23 @@ export const ListState = () => {
     const { data, loading, error } = useData<TCard>('estados');
     const [query, setQuery] = useState('');
 
-    const sortedData = useMemo(
-        () => [...data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
-        [data]
-    );
+    const sortedData = useMemo(() => [...data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), [data]);
 
     const filteredData = useMemo(() => {
         const term = normalize(query.trim());
 
         if (!term) return sortedData;
 
-        return sortedData.filter((item) => normalize(item.nome).includes(term));
+        return sortedData.filter(item => normalize(item.nome).includes(term));
     }, [sortedData, query]);
 
     const renderContent = () => {
-        if (error) return <Warning />;
+        if (error) return <Warning>Não foi possível carregar os dados.</Warning>;
         if (loading) return <Loading />;
         if (filteredData.length === 0) return <Warning />;
 
-        return filteredData.map((item) => (
-            <Cards
-                key={item.id}
-                nome={item.nome}
-                sigla={item.sigla}
-                regiao={item.regiao.nome}
-                link={() => item}
-            />
+        return filteredData.map(item => (
+            <Cards key={item.id} nome={item.nome} sigla={item.sigla} regiao={item.regiao.nome} link={() => item} />
         ));
     };
 

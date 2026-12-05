@@ -24,7 +24,7 @@ const State = () => {
 
         if (!term) return data;
 
-        return data.filter((item) => normalize(item.nome).includes(term));
+        return data.filter(item => normalize(item.nome).includes(term));
     }, [data, query]);
 
     useEffect(() => {
@@ -33,21 +33,17 @@ const State = () => {
 
     const renderData = filteredData
         .slice(0, visibleCount)
-        .map((info: InfoData) => (
-            <City key={info.id} nome={info.nome} mesorregiao={info.microrregiao.nome} />
-        ));
+        .map((info: InfoData) => <City key={info.id} nome={info.nome} mesorregiao={info.microrregiao.nome} />);
 
     const renderContent = () => {
-        if (error) return <Warning />;
+        if (error) return <Warning>Não foi possível carregar os dados.</Warning>;
         if (loading) return <Loading />;
         if (filteredData.length === 0) return <Warning />;
 
         return (
             <InfiniteScroll
                 dataLength={visibleCount}
-                next={() =>
-                    setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredData.length))
-                }
+                next={() => setVisibleCount(prev => Math.min(prev + PAGE_SIZE, filteredData.length))}
                 hasMore={visibleCount < filteredData.length}
                 loader={<Loading />}
                 scrollThreshold={0.95}
@@ -66,11 +62,7 @@ const State = () => {
 
             <header className="mercury-header">
                 <h1 className="mercury-title">Municípios do {estado?.toUpperCase()}</h1>
-                <Search
-                    value={query}
-                    onValueChange={setQuery}
-                    placeholder="Buscar município ..."
-                />
+                <Search value={query} onValueChange={setQuery} placeholder="Buscar município ..." />
             </header>
 
             <hr className="mercury-divider" />
