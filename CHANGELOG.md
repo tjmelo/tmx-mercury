@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.8.0](https://github.com/tjmelo/tmx-mercury/compare/v1.7.0...v1.8.0) (2026-12-05)
+
+
+### Features
+
+* upgrade app to React 19 ([1f425ae](https://github.com/tjmelo/tmx-mercury/commit/1f425ae104e548c264ab1bfb960370976d898c99))
+
+
+### Bug Fixes
+
+* audit A1 correctness (PR 4) ([#181](https://github.com/tjmelo/tmx-mercury/issues/181)) ([1c99ad3](https://github.com/tjmelo/tmx-mercury/commit/1c99ad3f3313b37cc6e944ba07f6e6655e73b0c9)), closes [/github.com/tjmelo/tmx-mercury/blob/main/docs/react-19-migration-plan.md#4](https://github.com/tjmelo//github.com/tjmelo/tmx-mercury/blob/main/docs/react-19-migration-plan.md/issues/4)
+* audit A2 integration shape (PR 5) ([8a62aff](https://github.com/tjmelo/tmx-mercury/commit/8a62affdf091cd8f40580753a962c2074b30b42c))
+* audit A2 integration shape (PR 5) ([#182](https://github.com/tjmelo/tmx-mercury/issues/182)) ([5d949d7](https://github.com/tjmelo/tmx-mercury/commit/5d949d720794c97eca91560d044d7f93304343e5))
+* useData, list filtering and notification lifecycle (PR 4) ([51e5437](https://github.com/tjmelo/tmx-mercury/commit/51e5437841d6e502194c67b891653ec8b7195250))
+
 ## [1.7.0](https://github.com/tjmelo/tmx-mercury/compare/v1.6.2...v1.7.0) (2026-08-08)
 
 
