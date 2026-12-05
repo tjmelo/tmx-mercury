@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import ScrollReveal from 'scrollreveal';
 import { ICards } from '../../types';
@@ -14,15 +14,28 @@ const MapIcon = () => (
 
 const ChevronIcon = () => (
     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+            d="M4.5 2.5L8 6L4.5 9.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
     </svg>
 );
 
-const Cards: React.FC<ICards> = ({ nome, sigla, regiao, link }): React.JSX.Element => {
-    useEffect(() => ScrollReveal().reveal('.mercury-card'), []);
+const revealCard: React.RefCallback<HTMLElement> = card => {
+    if (!card) return;
 
+    const scrollReveal = ScrollReveal();
+    scrollReveal.reveal(card);
+
+    return () => scrollReveal.destroy();
+};
+
+const Cards: React.FC<ICards> = ({ nome, sigla, regiao, link }): React.JSX.Element => {
     return (
-        <article className="mercury-card" data-testid="cards">
+        <article ref={revealCard} className="mercury-card" data-testid="cards">
             <div className="mercury-card__header">
                 <span className="mercury-card__name">{nome}</span>
                 <span className="mercury-card__divider" aria-hidden="true" />

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 const Loading = (): React.JSX.Element => {
     return (
@@ -8,10 +8,14 @@ const Loading = (): React.JSX.Element => {
     );
 };
 
-const Warning = (): React.JSX.Element => {
+interface WarningProps {
+    children?: ReactNode;
+}
+
+const Warning = ({ children = 'Nenhum dado coincide com a sua busca...' }: WarningProps): React.JSX.Element => {
     return (
         <div className="mercury-feedback mercury-feedback--warning" role="alert">
-                            Nenhum dado coincide com a sua busca...
+            {children}
         </div>
     );
 };
