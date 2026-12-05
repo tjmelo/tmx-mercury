@@ -1,0 +1,188 @@
+# CodeRabbit — automated first-pass PR review for tmx-mercury.
+# Reference: https://docs.coderabbit.ai/reference/configuration
+# Setup and usage notes: docs/agents/pr-review-bot.md
+#
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+language: en-US
+
+tone_instructions: >-
+    Be direct and concise. Prioritise defects over style. For each finding,
+    explain the concrete failure mode and suggest a fix. No praise, no filler.
+
+reviews:
+    # Balanced: real bugs first, conventions second, no nitpick avalanche.
+    profile: chill
+
+    high_level_summary: true
+    high_level_summary_instructions: >-
+        Summarise the change in 3-6 bullets: what changed, why it matters, any
+        user-visible behaviour change, and what a human must verify manually.
+        Do not walk through the diff file by file.
+    collapse_walkthrough: true
+    # Keep the walkthrough focused on review signal.
+    sequence_diagrams: false
+    in_progress_fortune: false
+    poem: false
+    review_details: false
+    related_issues: false
+    related_prs: false
+    suggested_labels: false
+    suggested_reviewers: false
+    estimate_code_review_effort: true
+    assess_linked_issues: true
+
+    auto_review:
+        enabled: true
+        drafts: false
+        auto_incremental_review: true
+        # Review PRs targeting any branch, including stacked PRs.
+        base_branches:
+            - '.*'
+
+    path_filters:
+        - '!build/**'
+        - '!coverage/**'
+        - '!node_modules/**'
+        - '!yarn.lock'
+        - '!CHANGELOG.md'
+        - '!public/**/*.{png,jpg,jpeg,gif,webp,ico,woff,woff2,ttf}'
+
+    path_instructions:
+        - path: 'src/**/*.{ts,tsx}'
+          instructions: |
+              Correctness first. Flag:
+              - Logic errors, off-by-one errors, unhandled empty/null/undefined cases,
+                and error paths that swallow failures.
+              - React 19 hook bugs: conditional hooks, incomplete or wrong dependency
+                arrays, stale closures, missing effect cleanup, state updates during
+                render, and async effects that can set state after unmount or let an
+                older response overwrite a newer one.
+              - Missing or unstable `key` props in lists, and components whose return
+                type should be `React.JSX.Element` (this repo uses the React 19 JSX
+                namespace).
+              - Accessibility regressions that change behaviour: missing `alt`, broken
+                form label associations, clickable non-button elements, missing
+                `type` on buttons inside forms.
+              - Newly introduced `any`, unchecked `as` casts, and non-null assertions
+                that hide a real null/undefined case. TypeScript `strict` is on.
+              - A behaviour change with no accompanying `*.spec.ts(x)` update.
+
+              Repo conventions (only flag deviations that matter):
+              - Function components and hooks; 4-space indent, single quotes,
+                semicolons, 120-column lines (Prettier owns formatting — do not
+                comment on whitespace or quote style).
+              - Tests are colocated as `src/**/*.spec.ts(x)` and run in Jest + jsdom.
+              - Do not suggest new dependencies unless the PR clearly needs one.
+        - path: 'src/hooks/**/*.ts'
+          instructions: |
+              Focus on effect lifecycle and data-fetching correctness: cancellation
+              (AbortController or an ignore flag), cleanup on unmount, dependency
+              completeness, race conditions between requests, and stale closures.
+              Flag effects that re-run on every render because a dependency is
+              recreated inline.
+        - path: 'src/service/**/*.ts'
+          instructions: |
+              Review external I/O for correctness and safety:
+              - Axios calls need a timeout or cancellation path, typed/validated
+                response handling, and a clear error path for non-2xx responses.
+              - Do not leak secrets, tokens, full URLs with credentials, or PII into
+                logs or rendered errors.
+              - URL and query construction must be encoded; avoid string-concatenated
+                query parameters.
+              - Flag retries without backoff or bounds, and mutations that are not
+                idempotent.
+        - path: 'src/**/*.spec.{ts,tsx}'
+          instructions: |
+              Tests must prove behaviour, not implementation details:
+              - Flag assertions that cannot fail, snapshot-only tests for logic, and
+                tests that assert on internal state instead of visible output.
+              - Flag arbitrary sleeps/timeouts, leaked timers or mocks, and
+                `mockRestore`/`clearAllMocks` omissions that make suites order-dependent.
+              - Prefer React Testing Library queries by role/label/text over test IDs.
+              - New behaviour should have at least one failure-path test.
+        - path: 'config/**/*.ts'
+          instructions: |
+              Webpack/Node config is code:
+              - Flag secrets or server-only env values that would end up in the client
+                bundle, non-portable absolute paths, and dev/prod config drift.
+              - Check that new loaders/plugins fail the build on error rather than
+                silently emitting broken output.
+        - path: 'commands/**/*.mjs'
+          instructions: |
+              These scripts run in CI and on developer machines. Flag unhandled
+              promise rejections, shell commands built from untrusted input, paths
+              that assume a specific OS, and scripts that mutate the repo or network
+              state without being re-runnable.
+        - path: '.github/workflows/**/*.yml'
+          instructions: |
+              Review CI security and reliability:
+              - Least-privilege `permissions`; do not broaden `write` scopes without
+                need.
+              - Third-party actions pinned to a full commit SHA, not a moving tag.
+              - No `pull_request_target` combined with checking out untrusted PR code,
+                no secrets exposed to fork PRs, no secrets echoed in logs.
+              - Cache keys that cannot be poisoned across branches, and jobs that can
+                hang without a timeout.
+        - path: 'Dockerfile'
+          instructions: |
+              Check for: unpinned or floating base images, running as root, secrets in
+              build args or layers, missing `.dockerignore` coverage, and a build that
+              is not reproducible. Flag a missing healthcheck only if the deployment
+              config depends on one.
+        - path: 'compose.yml'
+          instructions: |
+              Check for: host port collisions, secrets committed in plain text,
+              missing service healthchecks/dependency ordering, and volumes that would
+              overwrite build output or `node_modules` unexpectedly.
+        - path: '**/*.md'
+          instructions: |
+              Documentation is part of the deliverable. Flag:
+              - Commands, file paths, links, or config keys that do not exist in this
+                repo.
+              - Stale version numbers or claims that contradict the code.
+              - Missing steps that would leave a reader unable to reproduce the
+                described result.
+              Do not comment on prose style, heading level preferences, or line
+              wrapping.
+
+    pre_merge_checks:
+        title:
+            mode: warning
+            requirements: >-
+                Use Conventional Commits, because this repo runs commitlint and
+                standard-version: type(scope): summary, where type is one of feat, fix,
+                docs, style, refactor, perf, test, build, ci, chore, revert. Keep the
+                summary imperative and under 72 characters.
+
+    tools:
+        eslint:
+            enabled: true
+            config_file: '.eslintrc'
+            e18e:
+                enabled: false
+        actionlint:
+            enabled: true
+        hadolint:
+            enabled: true
+        yamllint:
+            enabled: true
+        gitleaks:
+            enabled: true
+        trufflehog:
+            enabled: true
+        # Keep Markdown, prose, and alternative linters quiet; the review above
+        # already covers docs accuracy without style noise.
+        markdownlint:
+            enabled: false
+        languagetool:
+            enabled: false
+        biome:
+            enabled: false
+        oxc:
+            enabled: false
+        shellcheck:
+            enabled: false
+
+chat:
+    auto_reply: true
