@@ -36,6 +36,8 @@ reviews:
         enabled: true
         drafts: false
         auto_incremental_review: true
+        # Public repos under 10 stars require a manual trigger, so this becomes
+        # fully automatic once the repository reaches 10 stars.
         # Review PRs targeting any branch, including stacked PRs.
         base_branches:
             - '.*'

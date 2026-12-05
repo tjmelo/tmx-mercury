@@ -11,13 +11,15 @@ human review that a change needs before it lands.
 
 1. Open <https://github.com/apps/coderabbitai> and choose **Install** (or **Configure** if
    it is already installed elsewhere).
-2. Select the `tjmelo/tmx-mercury` repository. The public-repo plan is free; no API key or
-   repository secret is needed.
+2. Select the `tjmelo/tmx-mercury` repository. Public repositories use the free
+   open-source plan; no card, API key or repository secret is needed.
 3. Make sure `.coderabbit.yaml` is on `main`. CodeRabbit reads the config from the branch a
    PR targets, so land the config first, then open or refresh a PR.
 
-After installation, new PRs are reviewed automatically. Use `@coderabbitai review` on an
-existing PR if you do not want to wait for a push.
+After installation, CodeRabbit reviews a PR when it is triggered. This repository currently
+has fewer than 10 stars, so reviews do not start automatically: comment
+`@coderabbitai review` (or select **Trigger review** on the CodeRabbit status) on each PR
+you want reviewed. Automatic reviews start once the repository reaches 10 stars.
 
 ## What it checks
 
@@ -55,6 +57,8 @@ Comment on a PR:
 | `@coderabbitai help`                           | List all commands                                              |
 
 Draft PRs are not reviewed automatically. Mark the PR ready, or run a command explicitly.
+Until this repository reaches 10 stars, `@coderabbitai review` is also required for every
+PR, including the first one.
 
 ## How to use the comments
 
@@ -88,17 +92,43 @@ recommended setup is to keep it advisory and rely on CI for hard gates.
 
 ## Troubleshooting
 
-| Symptom               | Check                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| No review on a new PR | App installed on this repository; PR is not a draft; reviews are not paused on the PR           |
-| Config seems ignored  | `.coderabbit.yaml` is on the PR's base branch; YAML is valid; run `@coderabbitai configuration` |
-| Too many comments     | Change `reviews.profile` to `quiet`, or narrow `reviews.path_instructions`                      |
-| Review missed a file  | Check `reviews.path_filters`; excluded files are not reviewed                                   |
-| Bot stopped replying  | It may be rate-limited or paused; retry later or run `@coderabbitai review`                     |
-| Wrong suggestion      | Reply on the thread; the answer becomes context for later reviews                               |
+| Symptom               | Check                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| No review on a new PR | App installed; PR is not a draft; reviews are not paused; under 10 stars requires a manual trigger |
+| Config seems ignored  | `.coderabbit.yaml` is on the PR's base branch; YAML is valid; run `@coderabbitai configuration`    |
+| Too many comments     | Change `reviews.profile` to `quiet`, or narrow `reviews.path_instructions`                         |
+| Review missed a file  | Check `reviews.path_filters`; excluded files are not reviewed                                      |
+| Bot stopped replying  | It may be rate-limited or paused; retry later or run `@coderabbitai review`                        |
+| Wrong suggestion      | Reply on the thread; the answer becomes context for later reviews                                  |
 
-## Cost and privacy
+## Cost and limits
 
-CodeRabbit is free for public repositories, including this one. It is a third-party service:
-PR diffs, commits and review discussions are sent to CodeRabbit for processing. Do not put
-credentials, tokens or customer data in PR descriptions, comments, or committed files.
+CodeRabbit is free for public repositories, including this one. There is no subscription
+and no credit card involved, so nothing can bill you automatically:
+
+- Public repos use the open-source plan, which includes full PR reviews and Team-level
+  features at no cost.
+- Limits are per developer per hour and scale with the repository's stars. The open-source
+  tier allows 1–10 PR reviews per hour and 100–300 files per review; a repository with
+  fewer than 10 stars sits at the low end and must trigger every review manually. When the
+  allowance is exhausted, wait for it to refill. Usage-based overage billing exists only on
+  paid plans and requires a payment method.
+- The 14-day Advanced trial offered at signup is optional. If you let it expire without
+  adding a card, the public repository continues on the free open-source plan. Only add a
+  payment method if you decide to subscribe.
+- Paid plans are needed for private repositories, higher limits, or paid features:
+  Essentials is $24/developer/month billed annually ($30 monthly), Team $48 ($60), and
+  Advanced $72 ($90). This setup needs none of them.
+- CodeRabbit Agent credits, Deep Scan and Security are separate opt-in products. This
+  configuration does not use them.
+
+Private repositories, including private forks, are not covered by the free plan: they get
+summaries only, and full reviews require a paid plan. This repository has no license file;
+that is separate from billing, but adding an OSI license is still worth doing to make its
+open-source status explicit.
+
+## Privacy
+
+CodeRabbit is a third-party service: PR diffs, commits and review discussions are sent to
+CodeRabbit for processing. Do not put credentials, tokens or customer data in PR
+descriptions, comments, or committed files.
